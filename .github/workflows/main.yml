@@ -16,11 +16,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Buscar el proyecto
+        id: loc
+        run: |
+          echo "--- Contenido de la raiz ---"
+          ls -la
+          DIR=$(dirname "$(find . -name settings.gradle.kts -not -path '*/build/*' | head -1)")
+          echo "--- Proyecto encontrado en: $DIR ---"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
       - name: Build debug APK
+        working-directory: ${{ steps.loc.outputs.dir }}
         run: gradle assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: EnCaja-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
           if-no-files-found: error
-        
